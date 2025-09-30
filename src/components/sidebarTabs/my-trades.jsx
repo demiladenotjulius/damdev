@@ -42,7 +42,7 @@ export default function MyTrades() {
             </div>
 
             {/* Bottom Panel */}
-            <div className=" border-t border-slate-700 bg-[#152127] mx-2">
+            <div className=" border-t border-slate-700 bg-[#152127] mx-2 h-68">
                 {/* Chart Tabs */}
                 <div className="flex border-slate-700">
                     <div className="flex items-center bg-[#152127] px-4 py-2 border-r border-slate-600">

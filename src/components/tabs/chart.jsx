@@ -7,6 +7,7 @@ import { BsZoomOut } from 'react-icons/bs';
 import { IoTrendingUp } from 'react-icons/io5';
 import { MdCandlestickChart } from 'react-icons/md';
 import { CgMathPlus } from 'react-icons/cg';
+import { HiInformationCircle } from 'react-icons/hi';
 
 const TradingPlatform = () => {
     const [selectedInstrument, setSelectedInstrument] = useState('GBPUSD');
@@ -89,6 +90,47 @@ const TradingPlatform = () => {
     const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(1);
 
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [search, setSearch] = useState("");
+
+    const instruments = [
+        { symbol: "AUDCAD", type: "FX - Minor" },
+        { symbol: "AUDCHF", type: "FX - Minor" },
+        { symbol: "AUDJPY", type: "FX - Minor" },
+        { symbol: "AUDNZD", type: "FX - Minor" },
+        { symbol: "AUDUSD", type: "FX - Major" },
+        { symbol: "CADCHF", type: "FX - Minor" },
+        { symbol: "CADJPY", type: "FX - Minor" },
+        { symbol: "CHFJPY", type: "FX - Minor" },
+        { symbol: "EURCAD", type: "FX - Minor" },
+        { symbol: "EURCHF", type: "FX - Minor" },
+        { symbol: "EURGBP", type: "FX - Minor" },
+        { symbol: "EURJPY", type: "FX - Major" },
+        { symbol: "EURNZD", type: "FX - Minor" },
+        { symbol: "EURUSD", type: "FX - Major" },
+        { symbol: "GBPCHF", type: "FX - Minor" },
+        { symbol: "GBPJPY", type: "FX - Major" },
+        { symbol: "GBPUSD", type: "FX - Major" },
+        { symbol: "NZDJPY", type: "FX - Minor" },
+        { symbol: "NZDUSD", type: "FX - Minor" },
+        { symbol: "USDJPY", type: "FX - Major" },
+    ];
+
+    const filteredInstruments = instruments.filter((i) =>
+        i.symbol.toLowerCase().includes(search.toLowerCase())
+    );
+
+    const addChart = (symbol) => {
+        if (!openCharts.includes(symbol)) {
+            setOpenCharts([...openCharts, symbol]);
+        }
+        setIsModalOpen(false); // close after adding
+    };
+
+    const removeChart = (chart) => {
+        setOpenCharts(openCharts.filter((c) => c !== chart));
+    };
+
     const [chartData] = useState(generateChartData());
 
     // Update time every second
@@ -111,25 +153,6 @@ const TradingPlatform = () => {
         return () => clearInterval(interval);
     }, []);
 
-    const removeChart = (chartName) => {
-        setOpenCharts(prev => prev.filter(chart => chart !== chartName));
-    };
-
-    const formatTime = (date) => {
-        return date.toLocaleTimeString('en-US', {
-            hour12: false,
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
-
-    const formatDate = (date) => {
-        return date.toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        });
-    };
 
     return (
         <div className="flex-1 flex flex-col">
@@ -339,12 +362,18 @@ const TradingPlatform = () => {
                         />
                     </div>
                 </div>
-                <div className="flex gap-1 border-slate-700">
-                    <button className="px-2 flex justify-center items-center bg-[#2C3940] py-2 text-slate-400 hover:text-white">
+                <div className="flex gap-1 border-slate-700 relative">
+                    <button
+                        onClick={() => setIsModalOpen(true)}
+                        className="px-2 flex justify-center items-center bg-[#2C3940] py-2 text-slate-400 hover:text-white rounded"
+                    >
                         <Plus className="w-4 h-4" />
                     </button>
                     {openCharts.map((chart, index) => (
-                        <div key={index} className="flex w-full items-center justify-between bg-[#2C3940] px-4 py-2 border-r border-slate-600">
+                        <div
+                            key={index}
+                            className="flex w-full items-center justify-between bg-[#2C3940] px-4 py-2 border-b border-slate-600 rounded"
+                        >
                             <span className="text-[12px] mr-2">{chart}</span>
                             <button
                                 onClick={() => removeChart(chart)}
@@ -354,6 +383,52 @@ const TradingPlatform = () => {
                             </button>
                         </div>
                     ))}
+
+                    {isModalOpen && (
+                        <div className="absolute bottom-0 left-5 bg-black/50 z-50">
+                            <div className="bg-[#1E2930] w-[300px] overflow-hidden">
+
+                                {/* Instruments List */}
+                                <div className="max-h-[200px] overflow-y-auto">
+                                    {filteredInstruments.map((item, idx) => (
+                                        <div
+                                            key={idx}
+                                            className="flex justify-between items-center px-4 py-3 hover:bg-[#2C3940] group cursor-pointer"
+                                        >
+                                            <div className='flex justify-between'>
+                                                <p className="text-white text-[12px] flex items-center gap-2">{item.symbol} <span className='text-[8px]'>CFD</span> <HiInformationCircle className='text-gray-500' /></p>
+                                            </div>
+                                            <div className='flex items-center gap-2'>
+                                                <p className="text-slate-400 text-[12px]">{item.type}</p>
+                                                <button
+                                                    onClick={() => addChart(item.symbol)}
+                                                    className="hidden group-hover:block bg-white text-black text-xs px-3 py-1 rounded"
+                                                >
+                                                    ADD
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    {filteredInstruments.length === 0 && (
+                                        <p className="text-slate-400 text-sm text-center py-4">
+                                            No results found
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Search Bar */}
+                                <div className="border-t border-slate-700">
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. EURUSD or EURUSD h1"
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                        className="w-full px-3 py-2 rounded  text-[10px] text-white text-sm placeholder-slate-400 focus:outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                 </div>
             </Fragment>
